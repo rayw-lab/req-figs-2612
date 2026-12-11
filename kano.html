@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kano 分析</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;font-family:"PingFang SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",sans-serif}
+.wrap{height:100vh;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}
+svg{width:100%;height:100%;display:block}
+</style></head><body><div class="wrap">
+<svg id="kano" viewBox="0 0 600 560" width="100%" role="img" aria-label="Kano 用户感知分类图与地基带">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#5b6577"/></marker></defs>
+        <line x1="50" y1="215" x2="575" y2="215" stroke="#5b6577" marker-end="url(#ar)"/>
+        <line x1="312" y1="420" x2="312" y2="14" stroke="#5b6577" marker-end="url(#ar)"/>
+        <text x="575" y="436" font-size="12.5" fill="#5b6577" text-anchor="end">横轴：功能做得越充分 →</text>
+        <text x="320" y="24" font-size="12.5" fill="#5b6577">用户满意</text>
+        <text x="320" y="414" font-size="12.5" fill="#5b6577">用户不满</text>
+        <path id="c-att" d="M60,200 C330,198 420,160 490,30" fill="none" stroke="#7a5bd1" stroke-width="3"/>
+        <path id="c-one" d="M60,300 L560,120" fill="none" stroke="#2f6fd6" stroke-width="3"/>
+        <path id="c-must" d="M60,410 C120,290 260,240 560,232" fill="none" stroke="#1a9c8c" stroke-width="3"/>
+        <path id="c-ind" d="M60,212 L560,212" fill="none" stroke="#9aa3b2" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <path id="c-rev" d="M60,100 C220,150 380,300 560,370" fill="none" stroke="#d4513b" stroke-width="3"/>
+        <g font-size="13" font-weight="700">
+          <text x="592" y="62" fill="#7a5bd1" text-anchor="end">魅力 · 首发</text>
+          <text x="560" y="104" fill="#2f6fd6" text-anchor="end">期望 · 复用国内</text>
+          <text x="560" y="262" fill="#1a9c8c" text-anchor="end">必备 · 保障</text>
+          <text x="68" y="236" fill="#5b6577">无差异 · 降级</text>
+          <text x="560" y="398" fill="#d4513b" text-anchor="end">反向 · 拟拒绝</text>
+        </g>
+        <g id="kdeps"></g>
+        <g id="kpts"></g>
+        <text x="20" y="466" font-size="12.5" font-weight="700" fill="#5b6577">前置条件 · 虚线连接依赖信源和本土化的需求</text>
+        <rect id="b-src" x="20" y="476" width="180" height="64" rx="10" fill="#fcefdc" stroke="#d27a0a"/>
+        <text x="110" y="502" text-anchor="middle" font-size="14" font-weight="700" fill="#a35d05">信源储备</text>
+        <text x="110" y="524" text-anchor="middle" font-size="12" fill="#5b6577">资讯 · 天气 · 赛事 · POI</text>
+        <rect id="b-loc" x="210" y="476" width="180" height="64" rx="10" fill="#e8f0fc" stroke="#2f6fd6"/>
+        <text x="300" y="502" text-anchor="middle" font-size="14" font-weight="700" fill="#2257ad">本土化</text>
+        <text x="300" y="524" text-anchor="middle" font-size="12" fill="#5b6577">口音 · 地名 · 菜系 · 节庆</text>
+        <rect id="b-cmp" x="400" y="476" width="180" height="64" rx="10" fill="#fbe7e3" stroke="#d4513b"/>
+        <text x="490" y="502" text-anchor="middle" font-size="14" font-weight="700" fill="#b23a26">合规</text>
+        <text x="490" y="524" text-anchor="middle" font-size="12" fill="#5b6577">数据出境 · AI 法规</text>
+      </svg>
+</div>
+<script>
+const K=[
+ ['c-must',.12,'多语种基础语音与车控','keep',['loc']],['c-must',.30,'安全拒识','keep',['cmp']],['c-must',.52,'播报优先级与仲裁','keep',[]],['c-must',.74,'本地口音唤醒与本地发音人','keep',['loc']],
+ ['c-one',.56,'复杂出行规划','cn',['src']],['c-one',.66,'本地菜系与特色推荐','cn',['src','loc']],['c-one',.76,'实时资讯问答','cn',['src']],['c-one',.86,'授权记忆','cn',['cmp']],
+ ['c-att',.60,'实时全双工对话','3p',['cmp']],['c-att',.72,'免切混说','self',['loc']],['c-att',.84,'端侧视觉看懂车内外','self',['cmp']],['c-att',.94,'复杂推理规划','3p',[]],
+ ['c-ind',.40,'26 种语言一次全覆盖','down',[]],['c-ind',.52,'57 个市场一次铺齐','down',[]],
+ ['c-rev',.72,'情绪与路怒推断','no',['cmp']],['c-rev',.90,'全舱录音 180 天','no',['cmp']]
+];
+const COL={keep:'#1a9c8c',cn:'#2f6fd6','3p':'#7a5bd1',self:'#d27a0a',down:'#7b8494',no:'#d4513b'};
+const NAME={keep:['保障','p-keep'],cn:['复用国内','p-cn'],'3p':['借三方','p-3p'],self:['自研首发','p-self'],down:['降级','p-down'],no:['拟拒绝','p-no']};
+const DEP={src:['信源','#a35d05','b-src'],loc:['本土化','#2257ad','b-loc'],cmp:['合规','#b23a26','b-cmp']};
+const ns='http://www.w3.org/2000/svg', g=document.getElementById('kpts'), gd=document.getElementById('kdeps'), tb=document.getElementById('klist');
+K.forEach((k,i)=>{
+  const p=document.getElementById(k[0]), pt=p.getPointAtLength(p.getTotalLength()*k[1]);
+  k[4].filter(d=>d!=='cmp').forEach(d=>{const b=document.getElementById(DEP[d][2]);const bx=+b.getAttribute('x')+(+b.getAttribute('width'))/2;
+    const l=document.createElementNS(ns,'line');l.setAttribute('x1',pt.x);l.setAttribute('y1',pt.y);l.setAttribute('x2',bx);l.setAttribute('y2',476);
+    l.setAttribute('stroke',DEP[d][1]);l.setAttribute('stroke-width',1.1);l.setAttribute('stroke-dasharray','3 4');l.setAttribute('opacity',.4);gd.appendChild(l);});
+  const c=document.createElementNS(ns,'circle'); c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('r',11);
+  c.setAttribute('fill',COL[k[3]]);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width',2);g.appendChild(c);
+  const t=document.createElementNS(ns,'text'); t.setAttribute('x',pt.x);t.setAttribute('y',pt.y+4.5);t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','12');t.setAttribute('font-weight','700');t.setAttribute('fill','#fff');t.textContent=i+1;g.appendChild(t);
+  const tr=document.createElement('tr');
+  const deps=k[4].map(d=>`<span style="color:${DEP[d][1]};font-weight:600">${DEP[d][0]}</span>`).join(' · ')||'<span class="small">—</span>';
+  tr.innerHTML=`<td class="n"><b style="color:${COL[k[3]]}">${i+1}</b></td><td>${k[2]}</td><td><span class="pill ${NAME[k[3]][1]}">${NAME[k[3]][0]}</span></td><td style="font-size:13px">${deps}</td>`;
+  tb&&tb.appendChild(tr);
+});
+</script>
+</body></html>
